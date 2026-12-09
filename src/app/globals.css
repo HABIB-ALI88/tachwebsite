@@ -1,0 +1,36 @@
+@import "tailwindcss";
+
+:root {
+  --brand-primary: #0b1f44;
+  --brand-blue: #0f6fff;
+  --brand-accent: #06d6ff;
+  --brand-light: #eef6ff;
+  --brand-surface: #f8fafc;
+  --brand-text: #0f172a;
+}
+
+html {
+  scroll-behavior: smooth;
+  scroll-padding-top: 5.5rem;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+}
+
+body {
+  background-color: var(--brand-surface);
+  color: var(--brand-text);
+  font-family: var(--font-inter), var(--font-bengali), system-ui, -apple-system,
+    sans-serif;
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+::selection {
+  background-color: rgba(15, 111, 255, 0.16);
+  color: #0b1f44;
+}
