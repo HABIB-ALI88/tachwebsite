@@ -28,6 +28,7 @@ export interface SiteContent {
     services: string;
     about: string;
     portfolio: string;
+    founder: string;
     contact: string;
     getQuote: string;
     langLabel: string;
@@ -146,6 +147,7 @@ export const translations: Record<Language, SiteContent> = {
       services: "সার্ভিস",
       about: "আমাদের সম্পর্কে",
       portfolio: "পোর্টফোলিও",
+      founder: "প্রতিষ্ঠাতা",
       contact: "যোগাযোগ",
       getQuote: "কোটেশন নিন",
       langLabel: "ভাষা পরিবর্তন",
@@ -446,6 +448,7 @@ export const translations: Record<Language, SiteContent> = {
       services: "Services",
       about: "About",
       portfolio: "Portfolio",
+      founder: "Founder",
       contact: "Contact",
       getQuote: "Get a Quote",
       langLabel: "Switch language",

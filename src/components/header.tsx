@@ -1,6 +1,8 @@
 "use client";
 
 import React, { useEffect, useState } from "react";
+import Link from "next/link";
+import { usePathname, useRouter } from "next/navigation";
 import { AnimatePresence, motion } from "framer-motion";
 import { ArrowRight, Globe, Menu, X } from "lucide-react";
 import { BrandLogo } from "./brand-logo";
@@ -18,6 +20,9 @@ interface HeaderProps {
 export function Header({ language, onLanguageChange, content }: HeaderProps) {
   const [scrolled, setScrolled] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
+  const pathname = usePathname();
+  const router = useRouter();
+  const isHome = pathname === "/";
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 16);
@@ -27,19 +32,38 @@ export function Header({ language, onLanguageChange, content }: HeaderProps) {
   }, []);
 
   const navLinks = [
-    { href: "#home", label: content.home },
-    { href: "#services", label: content.services },
-    { href: "#about", label: content.about },
-    { href: "#portfolio", label: content.portfolio },
-    { href: "#contact", label: content.contact },
+    { href: "#home", routeHref: "/#home", label: content.home, isRoute: false },
+    { href: "#services", routeHref: "/#services", label: content.services, isRoute: false },
+    { href: "#about", routeHref: "/#about", label: content.about, isRoute: false },
+    { href: "#portfolio", routeHref: "/#portfolio", label: content.portfolio, isRoute: false },
+    { href: "/founder", routeHref: "/founder", label: content.founder, isRoute: true },
+    { href: "#contact", routeHref: "/#contact", label: content.contact, isRoute: false },
   ];
 
-  const handleNavClick = (href: string) => {
+  const handleHashClick = (
+    e: React.MouseEvent<HTMLAnchorElement>,
+    hash: string
+  ) => {
     setMobileOpen(false);
-    const target = document.querySelector(href);
-    if (target) {
-      target.scrollIntoView({ behavior: "smooth" });
+    if (isHome) {
+      e.preventDefault();
+      const target = document.querySelector(hash);
+      if (target) {
+        target.scrollIntoView({ behavior: "smooth" });
+      }
     }
+  };
+
+  const handleQuoteClick = () => {
+    setMobileOpen(false);
+    if (isHome) {
+      const target = document.querySelector("#contact");
+      if (target) {
+        target.scrollIntoView({ behavior: "smooth" });
+      }
+      return;
+    }
+    router.push("/#contact");
   };
 
   return (
@@ -52,35 +76,44 @@ export function Header({ language, onLanguageChange, content }: HeaderProps) {
       )}
     >
       <div className="mx-auto flex h-18 max-w-7xl items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
-        <a
-          href="#home"
-          onClick={(e) => {
-            e.preventDefault();
-            handleNavClick("#home");
-          }}
-          className="shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0F6FFF] rounded-xl"
+        <Link
+          href={isHome ? "#home" : "/"}
+          onClick={(e) => handleHashClick(e, "#home")}
+          className="shrink-0 rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0F6FFF]"
           aria-label="Tech Solution Home"
         >
           <BrandLogo size="sm" />
-        </a>
+        </Link>
 
         <nav
           aria-label="Primary Navigation"
-          className="hidden items-center gap-1 lg:flex"
+          className="hidden items-center gap-0.5 lg:flex"
         >
-          {navLinks.map((link) => (
-            <a
-              key={link.href}
-              href={link.href}
-              onClick={(e) => {
-                e.preventDefault();
-                handleNavClick(link.href);
-              }}
-              className="rounded-lg px-3.5 py-2 text-sm font-medium text-[#0F172A]/85 transition-colors hover:bg-[#EEF6FF] hover:text-[#0F6FFF]"
-            >
-              {link.label}
-            </a>
-          ))}
+          {navLinks.map((link) => {
+            const isActiveRoute = link.isRoute && pathname === link.href;
+            return (
+              <Link
+                key={link.href}
+                href={link.isRoute ? link.href : isHome ? link.href : link.routeHref}
+                onClick={(e) => {
+                  if (link.isRoute) {
+                    setMobileOpen(false);
+                    return;
+                  }
+                  handleHashClick(e, link.href);
+                }}
+                aria-current={isActiveRoute ? "page" : undefined}
+                className={cn(
+                  "rounded-lg px-3 py-2 text-sm font-medium transition-colors hover:bg-[#EEF6FF] hover:text-[#0F6FFF]",
+                  isActiveRoute
+                    ? "bg-[#EEF6FF] font-semibold text-[#0F6FFF]"
+                    : "text-[#0F172A]/85"
+                )}
+              >
+                {link.label}
+              </Link>
+            );
+          })}
         </nav>
 
         <div className="hidden items-center gap-3 lg:flex">
@@ -89,13 +122,13 @@ export function Header({ language, onLanguageChange, content }: HeaderProps) {
             aria-label={content.langLabel}
             className="inline-flex items-center rounded-xl border border-[#0B1F44]/12 bg-[#EEF6FF]/80 p-1"
           >
-            <Globe className="ml-2 mr-1.5 h-3.5 w-3.5 text-[#0F6FFF]" aria-hidden="true" />
+            <Globe className="mr-1.5 ml-2 h-3.5 w-3.5 text-[#0F6FFF]" aria-hidden="true" />
             <button
               type="button"
               onClick={() => onLanguageChange("bn")}
               aria-pressed={language === "bn"}
               className={cn(
-                "rounded-lg px-2.5 py-1 text-xs font-semibold transition-all cursor-pointer",
+                "cursor-pointer rounded-lg px-2.5 py-1 text-xs font-semibold transition-all",
                 language === "bn"
                   ? "bg-[#0B1F44] text-white shadow-xs"
                   : "text-[#334155] hover:text-[#0B1F44]"
@@ -108,7 +141,7 @@ export function Header({ language, onLanguageChange, content }: HeaderProps) {
               onClick={() => onLanguageChange("en")}
               aria-pressed={language === "en"}
               className={cn(
-                "rounded-lg px-2.5 py-1 text-xs font-semibold transition-all cursor-pointer",
+                "cursor-pointer rounded-lg px-2.5 py-1 text-xs font-semibold transition-all",
                 language === "en"
                   ? "bg-[#0B1F44] text-white shadow-xs"
                   : "text-[#334155] hover:text-[#0B1F44]"
@@ -118,10 +151,7 @@ export function Header({ language, onLanguageChange, content }: HeaderProps) {
             </button>
           </div>
 
-          <Button
-            size="default"
-            onClick={() => handleNavClick("#contact")}
-          >
+          <Button size="default" onClick={handleQuoteClick}>
             <span>{content.getQuote}</span>
             <ArrowRight className="h-4 w-4" aria-hidden="true" />
           </Button>
@@ -138,7 +168,7 @@ export function Header({ language, onLanguageChange, content }: HeaderProps) {
               onClick={() => onLanguageChange("bn")}
               aria-pressed={language === "bn"}
               className={cn(
-                "rounded-md px-2 py-1 text-xs font-semibold transition-all cursor-pointer",
+                "cursor-pointer rounded-md px-2 py-1 text-xs font-semibold transition-all",
                 language === "bn"
                   ? "bg-[#0B1F44] text-white"
                   : "text-[#334155]"
@@ -151,7 +181,7 @@ export function Header({ language, onLanguageChange, content }: HeaderProps) {
               onClick={() => onLanguageChange("en")}
               aria-pressed={language === "en"}
               className={cn(
-                "rounded-md px-2 py-1 text-xs font-semibold transition-all cursor-pointer",
+                "cursor-pointer rounded-md px-2 py-1 text-xs font-semibold transition-all",
                 language === "en"
                   ? "bg-[#0B1F44] text-white"
                   : "text-[#334155]"
@@ -166,7 +196,7 @@ export function Header({ language, onLanguageChange, content }: HeaderProps) {
             onClick={() => setMobileOpen((prev) => !prev)}
             aria-expanded={mobileOpen}
             aria-label={mobileOpen ? content.closeMenu : content.openMenu}
-            className="inline-flex h-10 w-10 items-center justify-center rounded-xl border border-[#0B1F44]/12 bg-white text-[#0B1F44] transition-colors hover:bg-[#EEF6FF] cursor-pointer"
+            className="inline-flex h-10 w-10 cursor-pointer items-center justify-center rounded-xl border border-[#0B1F44]/12 bg-white text-[#0B1F44] transition-colors hover:bg-[#EEF6FF]"
           >
             {mobileOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
           </button>
@@ -183,25 +213,33 @@ export function Header({ language, onLanguageChange, content }: HeaderProps) {
             className="overflow-hidden border-t border-[#0B1F44]/10 bg-white/95 backdrop-blur-lg lg:hidden"
           >
             <div className="mx-auto flex max-w-7xl flex-col gap-1 px-4 py-4 sm:px-6">
-              {navLinks.map((link) => (
-                <a
-                  key={link.href}
-                  href={link.href}
-                  onClick={(e) => {
-                    e.preventDefault();
-                    handleNavClick(link.href);
-                  }}
-                  className="rounded-xl px-4 py-3 text-base font-medium text-[#0B1F44] transition-colors hover:bg-[#EEF6FF] hover:text-[#0F6FFF]"
-                >
-                  {link.label}
-                </a>
-              ))}
+              {navLinks.map((link) => {
+                const isActiveRoute = link.isRoute && pathname === link.href;
+                return (
+                  <Link
+                    key={link.href}
+                    href={link.isRoute ? link.href : isHome ? link.href : link.routeHref}
+                    onClick={(e) => {
+                      if (link.isRoute) {
+                        setMobileOpen(false);
+                        return;
+                      }
+                      handleHashClick(e, link.href);
+                    }}
+                    aria-current={isActiveRoute ? "page" : undefined}
+                    className={cn(
+                      "rounded-xl px-4 py-3 text-base font-medium transition-colors hover:bg-[#EEF6FF] hover:text-[#0F6FFF]",
+                      isActiveRoute
+                        ? "bg-[#EEF6FF] font-semibold text-[#0F6FFF]"
+                        : "text-[#0B1F44]"
+                    )}
+                  >
+                    {link.label}
+                  </Link>
+                );
+              })}
               <div className="pt-2">
-                <Button
-                  className="w-full"
-                  size="lg"
-                  onClick={() => handleNavClick("#contact")}
-                >
+                <Button className="w-full" size="lg" onClick={handleQuoteClick}>
                   <span>{content.getQuote}</span>
                   <ArrowRight className="h-4 w-4" aria-hidden="true" />
                 </Button>

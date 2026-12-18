@@ -1,5 +1,8 @@
 "use client";
 
+import React from "react";
+import Link from "next/link";
+import { usePathname, useRouter } from "next/navigation";
 import { ExternalLink } from "lucide-react";
 import { siteConfig } from "@/config/site";
 import type { ServiceId, SiteContent } from "@/data/translations";
@@ -22,7 +25,7 @@ interface FooterProps {
   nav: SiteContent["nav"];
   services: SiteContent["services"]["items"];
   content: SiteContent["footer"];
-  onSelectService: (serviceId: ServiceId) => void;
+  onSelectService?: (serviceId: ServiceId) => void;
 }
 
 export function Footer({
@@ -31,17 +34,36 @@ export function Footer({
   content,
   onSelectService,
 }: FooterProps) {
+  const pathname = usePathname();
+  const router = useRouter();
+  const isHome = pathname === "/";
+
   const quickLinks = [
-    { href: "#home", label: nav.home },
-    { href: "#services", label: nav.services },
-    { href: "#about", label: nav.about },
-    { href: "#portfolio", label: nav.portfolio },
-    { href: "#contact", label: nav.contact },
+    { href: "#home", routeHref: "/#home", label: nav.home, isRoute: false },
+    { href: "#services", routeHref: "/#services", label: nav.services, isRoute: false },
+    { href: "#about", routeHref: "/#about", label: nav.about, isRoute: false },
+    { href: "#portfolio", routeHref: "/#portfolio", label: nav.portfolio, isRoute: false },
+    { href: "/founder", routeHref: "/founder", label: nav.founder, isRoute: true },
+    { href: "#contact", routeHref: "/#contact", label: nav.contact, isRoute: false },
   ];
 
-  const scrollTo = (href: string) => {
-    const el = document.querySelector(href);
-    if (el) el.scrollIntoView({ behavior: "smooth" });
+  const handleHashClick = (
+    e: React.MouseEvent<HTMLAnchorElement>,
+    href: string
+  ) => {
+    if (isHome) {
+      e.preventDefault();
+      const el = document.querySelector(href);
+      if (el) el.scrollIntoView({ behavior: "smooth" });
+    }
+  };
+
+  const handleServiceClick = (serviceId: ServiceId) => {
+    if (onSelectService && isHome) {
+      onSelectService(serviceId);
+      return;
+    }
+    router.push("/#services");
   };
 
   return (
@@ -49,16 +71,13 @@ export function Footer({
       <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8 lg:py-16">
         <div className="grid gap-10 md:grid-cols-2 lg:grid-cols-12">
           <div className="lg:col-span-4">
-            <a
-              href="#home"
-              onClick={(e) => {
-                e.preventDefault();
-                scrollTo("#home");
-              }}
+            <Link
+              href={isHome ? "#home" : "/"}
+              onClick={(e) => handleHashClick(e, "#home")}
               aria-label="Tech Solution Home"
             >
               <BrandLogo />
-            </a>
+            </Link>
             <p className="mt-4 max-w-sm text-sm leading-relaxed text-slate-300">
               {content.description}
             </p>
@@ -71,16 +90,15 @@ export function Footer({
             <ul className="mt-4 space-y-2.5 text-sm">
               {quickLinks.map((link) => (
                 <li key={link.href}>
-                  <a
-                    href={link.href}
+                  <Link
+                    href={link.isRoute ? link.href : isHome ? link.href : link.routeHref}
                     onClick={(e) => {
-                      e.preventDefault();
-                      scrollTo(link.href);
+                      if (!link.isRoute) handleHashClick(e, link.href);
                     }}
                     className="text-slate-300 transition-colors hover:text-[#06D6FF]"
                   >
                     {link.label}
-                  </a>
+                  </Link>
                 </li>
               ))}
             </ul>
@@ -95,8 +113,8 @@ export function Footer({
                 <li key={service.id}>
                   <button
                     type="button"
-                    onClick={() => onSelectService(service.id)}
-                    className="text-left text-slate-300 transition-colors hover:text-[#06D6FF] cursor-pointer"
+                    onClick={() => handleServiceClick(service.id)}
+                    className="cursor-pointer text-left text-slate-300 transition-colors hover:text-[#06D6FF]"
                   >
                     {service.title}
                   </button>

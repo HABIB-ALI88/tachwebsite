@@ -6,11 +6,13 @@ import mobileAppImg from "@assets/Modern Mobile App Development Scene.png";
 import cloudServerImg from "@assets/Cloud Infrastructure Server Network.png";
 import marketingDashboardImg from "@assets/3D Digital Marketing Analytics Dashboard.png";
 import techSupportImg from "@assets/Friendly 24_7 Tech Support.png";
+import founderPortraitImg from "@assets/founder-habibur-rahman.jpg";
 
 export const siteAssets = {
   logo: logoImg,
   background: backgroundImg,
   hero: heroWorkspaceImg,
+  founderPortrait: founderPortraitImg,
   services: {
     website: heroWorkspaceImg,
     webApp: dashboardImg,
